@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>King Bakers - অনলাইন কেক শপ</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #fff8f3; margin: 0; color: #3b2a26; }
+        header { background: #9c4221; color: white; padding: 24px 16px; text-align: center; }
+        header h1 { margin: 0; font-size: 30px; }
+        header p { margin: 6px 0 0; font-size: 14px; color: #ffedd5; }
+        .container { max-width: 1040px; margin: 24px auto; padding: 0 16px 40px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+        .card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.08); cursor: pointer; transition: transform 0.15s ease; }
+        .card:hover { transform: translateY(-4px); }
+        .card img { width: 100%; height: 190px; object-fit: cover; background: #f3e5dc; display: block; }
+        .card-body { padding: 16px; }
+        .card-body h3 { margin: 0 0 6px; font-size: 18px; }
+        .card-body p { margin: 4px 0; font-size: 14px; color: #5f4b44; }
+        .price { color: #9c4221; font-weight: bold; font-size: 19px; margin-top: 8px; }
+
+        #detail-view { display: none; }
+        .back-btn { background: none; border: none; color: #9c4221; font-weight: bold; font-size: 16px; cursor: pointer; padding: 0; margin-bottom: 16px; }
+        .detail-layout { display: grid; grid-template-columns: 1fr 1.15fr; gap: 24px; align-items: start; }
+        @media (max-width: 780px) { .detail-layout { grid-template-columns: 1fr; } }
+        .panel { background: white; border-radius: 14px; padding: 20px; box-shadow: 0 3px 12px rgba(0,0,0,0.08); }
+        .detail-img { width: 100%; height: 360px; object-fit: cover; border-radius: 10px; background: #f3e5dc; display: block; }
+        .meta-box { background: #fff4ec; border-left: 4px solid #9c4221; padding: 12px 14px; border-radius: 8px; margin: 14px 0; font-size: 14px; line-height: 1.7; }
+        label { font-weight: bold; font-size: 14px; display: block; margin-top: 10px; }
+        input, textarea { width: 100%; padding: 10px; margin: 6px 0 8px; border: 1px solid #d6c5bc; border-radius: 7px; font-size: 15px; }
+        .btn-wa { width: 100%; background: #15803d; color: white; border: none; padding: 13px 18px; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 12px; }
+        .btn-wa:hover { background: #166534; }
+        .direct-wa { display: inline-block; margin-top: 10px; color: #15803d; font-size: 14px; font-weight: bold; text-decoration: none; }
+        .direct-wa:hover { text-decoration: underline; }
+        .status-msg { margin-top: 10px; font-size: 13px; color: #7c2d12; min-height: 18px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>King Bakers</h1>
+    <p>যেকোনো কেকের ওপর ক্লিক করে বিস্তারিত দেখুন ও WhatsApp-এ অর্ডার করুন</p>
+</header>
+
+<div class="container">
+    <div id="home-view">
+        <h2>আমাদের কেকসমূহ</h2>
+        <div class="grid" id="cake-grid"></div>
+    </div>
+
+    <div id="detail-view">
+        <button type="button" class="back-btn" onclick="showHome()">← সব কেকের তালিকায় ফিরে যান</button>
+        <div class="detail-layout">
+            <div class="panel">
+                <img id="d-img" class="detail-img" src="" alt="">
+                <div class="meta-box">
+                    <strong>ওজন:</strong> <span id="d-weight"></span><br>
+                    <strong>মূল্য:</strong> <span id="d-price" class="price"></span><br>
+                    <strong>প্রস্তুতির সময়:</strong> <span id="d-prep"></span>
+                </div>
+                <p><strong>উপাদান:</strong> <span id="d-ing"></span></p>
+            </div>
+
+            <div class="panel">
+                <h2 id="d-name" style="margin-top:0;"></h2>
+                <p id="d-details"></p>
+                <hr style="margin: 18px 0; border: none; border-top: 1px solid #eee;">
+                <h3 style="margin-top:0;">Order Now (WhatsApp)</h3>
+                <form id="order-form" onsubmit="sendWhatsAppOrder(event)">
+                    <label for="c-name">আপনার নাম:</label>
+                    <input type="text" id="c-name" required placeholder="যেমন: রাফি আহমেদ">
+
+                    <label for="c-phone">মোবাইল নম্বর:</label>
+                    <input type="tel" id="c-phone" required placeholder="01XXXXXXXXX">
+
+                    <label for="c-text">কেকের ওপর যা লিখতে চান:</label>
+                    <input type="text" id="c-text" placeholder="যেমন: Happy Birthday!">
+
+                    <label for="c-address">ডেলিভারি ঠিকানা:</label>
+                    <textarea id="c-address" rows="2" required placeholder="বাসা, রোড, এলাকা"></textarea>
+
+                    <button type="submit" class="btn-wa">WhatsApp-এ Order Now</button>
+                    <div id="wa-status" class="status-msg"></div>
+                    <a id="direct-wa-link" class="direct-wa" href="https://wa.me/8801977125700" target="_blank" rel="noopener noreferrer">
+                        সরাসরি WhatsApp খুলুন (01977125700)
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const WHATSAPP_NUMBER = "8801977125700";
+
+    const FALLBACK_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400">' +
+        '<rect width="100%" height="100%" fill="#f3e5dc"/>' +
+        '<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#9c4221" font-family="Arial,sans-serif" font-size="26">King Bakers</text>' +
+        '</svg>'
+    );
+
+    const CAKES = [
+        {
+            id: 1,
+            name: "Chocolate Fudge Cake",
+            weight: "1 Pound",
+            price: 1200,
+            desc: "রিচ ডার্ক চকলেট ও সফট স্পঞ্জ",
+            details: "প্রিমিয়াম কোকো, ডার্ক চকলেট গান্যাশ ও ময়েশ্চারাইজড স্পঞ্জ দিয়ে তৈরি। বার্থডে বা সারপ্রাইজ গিফটের জন্য বেস্টসেলার।",
+            ingredients: "ডার্ক চকলেট, মাখন, ডিম, ময়দা, কোকো পাউডার, ফ্রেশ ক্রিম",
+            prep_time: "৪–৬ ঘণ্টা আগে অর্ডার করুন",
+            image: "static/images/chocolate_fudge.jpg"
+        },
+        {
+            id: 2,
+            name: "Red Velvet Cream Cheese",
+            weight: "1 Pound",
+            price: 1450,
+            desc: "স্মুথ ক্রিম চিজ ফ্রস্টিং ও রেড ভেলভেট",
+            details: "হালকা কোকো ফ্লেভারের ভেলভেট লেয়ার আর ব্যালেন্সড ক্রিম চিজ ফ্রস্টিংয়ের কম্বিনেশন।",
+            ingredients: "ক্রিম চিজ, বাটারমিল্ক, ময়দা, মাখন, ভ্যানিলা এক্সট্র্যাক্ট",
+            prep_time: "৬ ঘণ্টা আগে অর্ডার করুন",
+            image: "static/images/red_velvet.jpg"
+        },
+        {
+            id: 3,
+            name: "Vanilla Butterscotch",
+            weight: "1 Pound",
+            price: 1000,
+            desc: "ক্লাসিক ভ্যানিলা ও ক্রাঞ্চি বাটারস্কচ",
+            details: "ক্যারামেল প্র্যালাইন ক্রাঞ্চ ও সফট ভ্যানিলা স্পঞ্জের দারুণ ব্যালেন্স। সব বয়সের মানুষের পছন্দের।",
+            ingredients: "ভ্যানিলা বিন, ক্যারামেল ক্রাঞ্চ, হুইপড ক্রিম, ময়দা, ডিম",
+            prep_time: "৪ ঘণ্টা আগে অর্ডার করুন",
+            image: "static/images/vanilla_butterscotch.jpg"
+        },
+        {
+            id: 4,
+            name: "Black Forest Cake",
+            weight: "1 Pound",
+            price: 1150,
+            desc: "চকলেট স্পঞ্জ, চেরি ও হুইপড ক্রিম",
+            details: "চকলেট শেভিংস, চেরি ফিলিং ও ঠান্ডা হুইপড ক্রিমের ক্লাসিক পার্টি কেক।",
+            ingredients: "চকলেট স্পঞ্জ, চেরি, হুইপড ক্রিম, ডার্ক চকলেট ফ্লেক্স",
+            prep_time: "৪ ঘণ্টা আগে অর্ডার করুন",
+            image: "static/images/black_forest.jpg"
+        }
+    ];
+
+    let selectedCake = null;
+
+    function handleImgError(imgEl) {
+        imgEl.onerror = null;
+        imgEl.src = FALLBACK_IMG;
+    }
+
+    function renderGrid() {
+        const grid = document.getElementById("cake-grid");
+        grid.innerHTML = CAKES.map(c => `
+            <div class="card" onclick="openCake(${c.id})">
+                <img src="${c.image}" alt="${c.name}" onerror="handleImgError(this)">
+                <div class="card-body">
+                    <h3>${c.name}</h3>
+                    <p>${c.desc}</p>
+                    <p>ওজন: ${c.weight}</p>
+                    <div class="price">৳${c.price}</div>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    function buildWhatsAppUrl(cake, name, phone, cakeText, address) {
+        const lines = [
+            "King Bakers - নতুন অর্ডার:",
+            `কেক: ${cake.name} (${cake.weight}, ৳${cake.price})`,
+            `নাম: ${name}`,
+            `ফোন: ${phone}`,
+            `কেকের ওপর লেখা: ${cakeText}`,
+            `ঠিকানা: ${address}`
+        ];
+        return `https://api.whatsapp.com/send?phone=${WHATSAPP_NUMBER}&text=${encodeURIComponent(lines.join("\n"))}`;
+    }
+
+    function updateDirectLink() {
+        const link = document.getElementById("direct-wa-link");
+        if (!selectedCake) return;
+        const name = document.getElementById("c-name").value.trim() || "কাস্টমার";
+        const phone = document.getElementById("c-phone").value.trim() || "-";
+        const cakeText = document.getElementById("c-text").value.trim() || "কিছু নেই";
+        const address = document.getElementById("c-address").value.trim() || "-";
+        link.href = buildWhatsAppUrl(selectedCake, name, phone, cakeText, address);
+    }
+
+    function openCake(id) {
+        selectedCake = CAKES.find(c => c.id === id);
+        if (!selectedCake) return;
+
+        const detailImg = document.getElementById("d-img");
+        detailImg.onerror = () => handleImgError(detailImg);
+        detailImg.src = selectedCake.image;
+        detailImg.alt = selectedCake.name;
+
+        document.getElementById("d-name").textContent = selectedCake.name;
+        document.getElementById("d-weight").textContent = selectedCake.weight;
+        document.getElementById("d-price").textContent = "৳" + selectedCake.price;
+        document.getElementById("d-prep").textContent = selectedCake.prep_time;
+        document.getElementById("d-ing").textContent = selectedCake.ingredients;
+        document.getElementById("d-details").textContent = selectedCake.details;
+        document.getElementById("wa-status").textContent = "";
+
+        document.getElementById("home-view").style.display = "none";
+        document.getElementById("detail-view").style.display = "block";
+        updateDirectLink();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showHome() {
+        document.getElementById("detail-view").style.display = "none";
+        document.getElementById("home-view").style.display = "block";
+    }
+
+    function sendWhatsAppOrder(event) {
+        event.preventDefault();
+        if (!selectedCake) return;
+
+        const name = document.getElementById("c-name").value.trim();
+        const phone = document.getElementById("c-phone").value.trim();
+        const cakeText = document.getElementById("c-text").value.trim() || "কিছু নেই";
+        const address = document.getElementById("c-address").value.trim();
+
+        const waUrl = buildWhatsAppUrl(selectedCake, name, phone, cakeText, address);
+        document.getElementById("direct-wa-link").href = waUrl;
+        document.getElementById("wa-status").textContent = "WhatsApp খোলা হচ্ছে... না খুললে নিচের লিংকে ক্লিক করুন।";
+
+        const popup = window.open(waUrl, "_blank", "noopener,noreferrer");
+        if (!popup || popup.closed) {
+            window.location.href = waUrl;
+        }
+    }
+
+    ["c-name", "c-phone", "c-text", "c-address"].forEach(id => {
+        document.getElementById(id).addEventListener("input", updateDirectLink);
+    });
+
+    renderGrid();
+</script>
+
+</body>
+</html>
